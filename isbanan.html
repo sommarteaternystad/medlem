@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bemanning Isbanan — Medlemsinfo</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,300..900;1,14..32,300..900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="images/sommarteater-logo-yellow.png">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── Informationsdel ── */
+    .ib-info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 16px; }
+    .ib-info-grid .info-card { margin-bottom: 0; }
+    .ib-info-grid .ib-span { grid-column: 1 / -1; }
+    .ib-intro { font-size: 17px; color: var(--muted); max-width: 760px; margin: 0 0 28px; }
+    .info-card ul { margin: 0 0 12px; padding-left: 20px; }
+    .info-card li { font-size: 14px; color: var(--muted); line-height: 1.65; margin-bottom: 4px; }
+    .info-card li b { color: var(--text); }
+    .ib-rates { display: flex; gap: 12px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .ib-rate { flex: 1; min-width: 140px; background: var(--bg-soft); border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 14px 16px; }
+    .ib-rate b { display: block; font-size: 24px; font-weight: 900; letter-spacing: -0.03em; color: var(--text); }
+    .ib-rate span { font-size: 12px; color: var(--muted-2); font-weight: 600; }
+    .ib-rate--double { background: rgba(201,168,76,0.12); border-color: rgba(201,168,76,0.45); }
+    .ib-warn { background: #fff7ed; border-color: #fed7aa; }
+    .ib-warn .info-card-title { color: #9a3412; }
+    .ib-warn p { color: #7c2d12; }
+
+    /* ── Bokning ── */
+    #ib-booking { scroll-margin-top: 16px; }
+    .ib-box { background: #fff; border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: 24px 26px; margin-bottom: 18px; }
+    .ib-box h2 { font-size: 22px; margin: 0 0 6px; }
+    .ib-box-sub { margin: 0 0 18px; font-size: 14px; color: var(--muted); }
+    .ib-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .ib-form .ib-full { grid-column: 1 / -1; }
+    .ib-field { display: flex; flex-direction: column; gap: 5px; }
+    .ib-field label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted-2); }
+    .ib-field input[type=text], .ib-field input[type=email] {
+      padding: 12px 14px; border: 2px solid var(--line); border-radius: var(--radius-sm);
+      font: inherit; font-size: 15px; color: var(--text); background: #fff; width: 100%;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .ib-field input:focus { outline: none; border-color: #0891b2; box-shadow: 0 0 0 3px rgba(8,145,178,0.14); }
+    .ib-field input.ib-invalid { border-color: #e11d48; background: #fff1f2; }
+    .ib-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--muted); line-height: 1.5; cursor: pointer; }
+    .ib-check input { margin-top: 3px; width: 18px; height: 18px; accent-color: #0891b2; flex-shrink: 0; }
+
+    .ib-month { display: flex; align-items: center; gap: 12px; margin: 30px 0 14px; }
+    .ib-month span { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted-2); white-space: nowrap; }
+    .ib-month::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+    .ib-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+
+    .ib-pass { background: #fff; border: 2px solid var(--line); border-left: 6px solid #0891b2; border-radius: var(--radius-md); box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column; }
+    .ib-pass--full { border-left-color: #cbd5e1; }
+    .ib-pass--solo { border-left-color: var(--gold); }
+    .ib-pass-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding: 16px 18px 10px; }
+    .ib-day { font-size: 19px; font-weight: 900; letter-spacing: -0.02em; line-height: 1.2; }
+    .ib-time { display: inline-block; margin-top: 6px; font-size: 12px; font-weight: 700; background: var(--bg-soft); color: var(--muted); padding: 3px 10px; border-radius: 999px; }
+    .ib-status { font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px; white-space: nowrap; background: #ecfeff; color: #0e7490; border: 1px solid #a5f3fc; }
+    .ib-status--one { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .ib-status--full { background: #f1f5f9; color: #64748b; border-color: #e2e8f0; }
+    .ib-status--solo { background: rgba(201,168,76,0.14); color: #8a6d1d; border-color: rgba(201,168,76,0.5); }
+    .ib-slots { padding: 4px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .ib-slot { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--radius-sm); border: 1.5px solid var(--line); background: var(--bg-soft); font-size: 14px; }
+    .ib-slot-n { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted-2); }
+    .ib-slot-name { font-weight: 700; color: var(--text); text-align: right; overflow-wrap: anywhere; }
+    .ib-slot--open { background: #f0fdfa; border-color: #99f6e4; }
+    .ib-slot--open .ib-slot-name { color: #0f766e; }
+    .ib-slot--locked { background: #fefce8; border-color: #fde68a; border-style: dashed; }
+    .ib-slot--locked .ib-slot-name { color: #8a6d1d; font-weight: 600; font-size: 13px; }
+    .ib-actions { padding: 0 18px 18px; display: flex; gap: 10px; flex-wrap: wrap; margin-top: auto; }
+    .ib-btn { flex: 1; min-width: 150px; min-height: 52px; padding: 8px 16px; line-height: 1.25; border: none; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; transition: transform 0.15s, box-shadow 0.15s, background 0.15s; }
+    .ib-btn small { display: block; margin-top: 2px; font-size: 12px; font-weight: 700; opacity: 0.85; }
+    .ib-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .ib-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .ib-btn--share { background: #0891b2; color: #fff; }
+    .ib-btn--share:hover:not(:disabled) { background: #0e7490; box-shadow: 0 8px 22px rgba(8,145,178,0.35); }
+    .ib-btn--solo { background: var(--gold); color: #1a1000; }
+    .ib-btn--solo:hover:not(:disabled) { background: var(--gold-light); box-shadow: 0 8px 22px rgba(201,168,76,0.45); }
+    .ib-full-note { padding: 0 18px 18px; font-size: 13px; color: var(--muted-2); font-weight: 600; margin-top: auto; }
+
+    .ib-state { text-align: center; padding: 56px 20px; color: var(--muted-2); }
+    .ib-spinner { display: inline-block; width: 20px; height: 20px; border: 2.5px solid var(--line); border-top-color: #0891b2; border-radius: 50%; animation: ibSpin 0.7s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @keyframes ibSpin { to { transform: rotate(360deg); } }
+    .ib-retry { margin-top: 14px; }
+
+    #ib-toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); max-width: 92%; padding: 14px 22px; border-radius: var(--radius-sm); font-weight: 800; font-size: 14px; text-align: center; z-index: 9999; box-shadow: var(--shadow-dark); display: none; }
+    #ib-toast.ok { background: #dcfce7; color: #15803d; border: 1.5px solid #bbf7d0; }
+    #ib-toast.err { background: #ffe4e6; color: #be123c; border: 1.5px solid #fecdd3; }
+
+    @media (max-width: 719px) {
+      .ib-info-grid, .ib-grid, .ib-form { grid-template-columns: 1fr; }
+      .ib-box { padding: 20px 18px; }
+      .ib-btn { min-width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="container">
+      <a href="index.html" class="topbar-back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Medlemsinfo
+      </a>
+      <div class="topbar-brand">
+        <span class="topbar-title">Sommarteatern Ystad</span>
+        <img src="images/sommarteater-logo-yellow.png" alt="Sommarteatern Ystad" class="topbar-logo">
+      </div>
+    </div>
+  </div>
+
+  <section class="page-hero" style="background-image:url('images/accent-isbanan.jpg'); padding-bottom: 36px;">
+    <div class="container">
+      <p class="section-kicker">Vintern 2026–2027</p>
+      <h1 class="page-title">Bemanning Isbanan</h1>
+      <p class="page-lead">Bemanna skridskoutlåningen i Bollen — och tjäna en extra slant.</p>
+      <div class="btn-row">
+        <a href="#ib-booking" class="btn btn-gold">Anmäl dig till pass</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-bottom: 24px;">
+    <div class="container">
+
+      <p class="ib-intro">Sommarteatern har fått i uppdrag av Ystads kommun att bemanna skridskoutlåningen vid isbanan under vintern. Vi söker därför medlemmar som vill hjälpa till och samtidigt tjäna en extra slant!</p>
+
+      <div class="ib-info-grid">
+
+        <div class="info-card">
+          <h3 class="info-card-title">Vad innebär arbetet?</h3>
+          <p>Du sitter inomhus i Bollen, i den tidigare biljettluckan med ingång från Jennygatan. Ni är två personer som arbetar tillsammans under varje pass (om man inte vill jobba själv och få dubbel ersättning).</p>
+          <p>Arbetsuppgifterna består huvudsakligen av att:</p>
+          <ul>
+            <li>Låna ut och ta emot skridskor.</li>
+            <li>Hjälpa och bemöta besökare.</li>
+            <li>Hålla ordning bland skridskor och utrustning.</li>
+            <li>Ställa ut och plocka in skyltar.</li>
+            <li>Städa och lämna lokalen i gott skick.</li>
+          </ul>
+          <p>Vi kommer även att ha enklare försäljning av fika och snacks, där intäkterna går direkt till Sommarteatern.</p>
+        </div>
+
+        <div class="info-card">
+          <h3 class="info-card-title">Arbetstider</h3>
+          <ul>
+            <li><b>10.30:</b> På plats för förberedelser.</li>
+            <li><b>11.00–15.00:</b> Skridskoutlåningen håller öppet.</li>
+            <li><b>Efter 15.00:</b> Plocka undan, städa och stäng. När ni är klara får ni gå hem.</li>
+          </ul>
+          <p>Bemanningen pågår under utvalda dagar i december och januari, samtliga helger fram till slutet av februari samt hela sportlovet.</p>
+
+          <h3 class="info-card-title" style="margin-top: 22px;">Ersättning</h3>
+          <div class="ib-rates">
+            <div class="ib-rate"><b>500 kr</b><span>per pass, två personer tillsammans</span></div>
+            <div class="ib-rate ib-rate--double"><b>1 000 kr</b><span>per pass, om du arbetar ensam</span></div>
+          </div>
+          <p>Ersättningen är inklusive semesterersättning och före skatt. För att få arbeta ensam måste du ha fyllt 18 år. Du får gärna boka in dig på flera arbetspass under perioden!</p>
+        </div>
+
+        <div class="info-card ib-warn ib-span">
+          <h3 class="info-card-title">Anmälan och ansvar</h3>
+          <p>När du anmäler dig till ett arbetspass förbinder du dig att arbeta det passet. Passet går inte att avboka här – om du får förhinder ansvarar du själv för att hitta en ersättare och meddela Hannes. Vid sjukdom eller akuta förhinder kontaktar du oss så snart som möjligt.</p>
+          <p>Det är viktigt att vi tillsammans tar ansvar för att samtliga pass är bemannade, eftersom kommunen och besökarna räknar med oss. Tack för att du hjälper oss att skapa en trevlig vinteraktivitet för Ystads invånare och samtidigt bidrar till Sommarteaterns verksamhet!</p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="ib-booking" style="padding-top: 24px;">
+    <div class="container">
+
+      <div class="ib-box">
+        <h2>Anmäl dig till lediga arbetspass</h2>
+        <p class="ib-box-sub">Fyll i dina uppgifter en gång och välj sedan pass nedan. Du får en bekräftelse på mejl.</p>
+        <div class="ib-form">
+          <div class="ib-field">
+            <label for="ib-fornamn">Förnamn</label>
+            <input type="text" id="ib-fornamn" autocomplete="given-name" maxlength="60">
+          </div>
+          <div class="ib-field">
+            <label for="ib-efternamn">Efternamn</label>
+            <input type="text" id="ib-efternamn" autocomplete="family-name" maxlength="60">
+          </div>
+          <div class="ib-field ib-full">
+            <label for="ib-epost">E-postadress</label>
+            <input type="email" id="ib-epost" autocomplete="email" maxlength="120" placeholder="din@epost.se">
+          </div>
+          <label class="ib-check ib-full">
+            <input type="checkbox" id="ib-over18">
+            <span>Jag har fyllt 18 år <i>(krävs om du vill arbeta ensam och få dubbel ersättning)</i></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="ib-passes">
+        <div class="ib-state"><span class="ib-spinner"></span> Laddar pass…</div>
+      </div>
+
+    </div>
+  </section>
+
+  <div id="ib-toast" role="status" aria-live="polite"></div>
+
+  <footer class="site-footer">
+    <div class="container">
+
+      <p class="footer-links-title">Mer från Sommarteatern</p>
+      <div class="footer-links">
+        <a href="https://www.sommarteaternystad.com" target="_blank" rel="noopener" class="footer-link-pill">Sommarteatern Ystad</a>
+        <a href="https://teaterskolan.sommarteaternystad.com" target="_blank" rel="noopener" class="footer-link-pill">Teaterskolan</a>
+        <a href="https://jul.sommarteaternystad.com" target="_blank" rel="noopener" class="footer-link-pill">Jul hos Sommarteatern</a>
+        <a href="https://sommarteaternplay.com" target="_blank" rel="noopener" class="footer-link-pill">Sommarteatern Play</a>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Sommarteatern Ystad</span>
+      </div>
+    </div>
+  </footer>
+
+<script>
+  // Exec-URL från Apps Script-distributionen (apps-script-isbanan/Code.gs)
+  const GAS_URL = 'https://script.google.com/macros/s/AKfycbyMq33DAYfNBP4Ab26n2JVBdyA2WKpPAGMPzteU1MpLjr-to2p-5sshvuNBQSipa1osAA/exec';
+
+  const $ = id => document.getElementById(id);
+  let passes = [];
+  let busy = false;
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function toast(msg, ok) {
+    const el = $('ib-toast');
+    el.textContent = msg;
+    el.className = ok ? 'ok' : 'err';
+    el.style.display = 'block';
+    clearTimeout(el._t);
+    el._t = setTimeout(() => { el.style.display = 'none'; }, 8000);
+  }
+
+  async function loadPasses(silent) {
+    const box = $('ib-passes');
+    if (GAS_URL.includes('REPLACE_WITH')) {
+      box.innerHTML = '<div class="ib-state">Bokningen är inte kopplad ännu.</div>';
+      return;
+    }
+    if (silent !== true) box.innerHTML = '<div class="ib-state"><span class="ib-spinner"></span> Laddar pass…</div>';
+    try {
+      const res = await fetch(GAS_URL + '?action=getPasses', { cache: 'no-store' });
+      const data = await res.json();
+      if (!data.ok) throw new Error('bad response');
+      passes = data.passes;
+      renderPasses();
+    } catch (e) {
+      if (silent === true) return;
+      box.innerHTML = '<div class="ib-state">⚠️ Kunde inte ladda passen.<br><button class="btn btn-dark ib-retry" id="ib-retry">Försök igen</button></div>';
+      $('ib-retry').addEventListener('click', () => loadPasses());
+    }
+  }
+
+  function renderPasses() {
+    const box = $('ib-passes');
+    if (!passes.length) {
+      box.innerHTML = '<div class="ib-state">Inga kommande pass just nu.</div>';
+      return;
+    }
+    let html = '';
+    let month = null;
+    passes.forEach(p => {
+      if (p.manad !== month) {
+        if (month !== null) html += '</div>';
+        month = p.manad;
+        html += '<div class="ib-month"><span>' + esc(month) + '</span></div><div class="ib-grid">';
+      }
+      html += passCard(p);
+    });
+    html += '</div>';
+    box.innerHTML = html;
+  }
+
+  function passCard(p) {
+    const state = p.solo ? 'solo' : p.free === 0 ? 'full' : p.free === 1 ? 'one' : 'free';
+    const status = {
+      free: ['ib-status', '2 platser lediga'],
+      one: ['ib-status ib-status--one', '1 plats kvar'],
+      full: ['ib-status ib-status--full', 'Fullbokat'],
+      solo: ['ib-status ib-status--solo', 'Ensampass bokat']
+    }[state];
+
+    const slot = (n, name) => name
+      ? '<div class="ib-slot"><span class="ib-slot-n">Plats ' + n + '</span><span class="ib-slot-name">' + esc(name) + '</span></div>'
+      : '<div class="ib-slot ib-slot--open"><span class="ib-slot-n">Plats ' + n + '</span><span class="ib-slot-name">Ledig</span></div>';
+
+    let slots;
+    if (p.solo) {
+      slots = slot(1, p.p1)
+        + '<div class="ib-slot ib-slot--locked"><span class="ib-slot-n">Plats 2</span><span class="ib-slot-name">Låst – ensampass</span></div>';
+    } else {
+      slots = slot(1, p.p1) + slot(2, p.p2);
+    }
+
+    let actions;
+    if (p.free === 0) {
+      actions = '<div class="ib-full-note">' + (p.solo ? 'Hela passet är taget.' : 'Passet är fullbokat.') + '</div>';
+    } else {
+      actions = '<div class="ib-actions">'
+        + '<button class="ib-btn ib-btn--share" data-date="' + esc(p.date) + '" data-mode="delat">Boka plats <small>500 kr</small></button>'
+        + (p.free === 2 ? '<button class="ib-btn ib-btn--solo" data-date="' + esc(p.date) + '" data-mode="ensam">Ta hela passet själv <small>1 000 kr · dubbel ersättning</small></button>' : '')
+        + '</div>';
+    }
+
+    return '<article class="ib-pass' + (state === 'full' ? ' ib-pass--full' : '') + (state === 'solo' ? ' ib-pass--solo' : '') + '">'
+      + '<div class="ib-pass-head"><div><div class="ib-day">' + esc(p.dag + ' ' + p.dagMan) + '</div>'
+      + '<span class="ib-time">⏰ ' + esc(p.tid) + '</span></div>'
+      + '<span class="' + status[0] + '">' + status[1] + '</span></div>'
+      + '<div class="ib-slots">' + slots + '</div>' + actions + '</article>';
+  }
+
+  function setBusy(v) {
+    busy = v;
+    document.querySelectorAll('.ib-btn').forEach(b => { b.disabled = v; });
+  }
+
+  async function book(date, mode) {
+    if (busy) return;
+    const fornamn = $('ib-fornamn').value.trim();
+    const efternamn = $('ib-efternamn').value.trim();
+    const epost = $('ib-epost').value.trim();
+    const over18 = $('ib-over18').checked;
+
+    let valid = true;
+    [['ib-fornamn', fornamn], ['ib-efternamn', efternamn], ['ib-epost', epost]].forEach(([id, v]) => {
+      const bad = !v || (id === 'ib-epost' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v));
+      $(id).classList.toggle('ib-invalid', bad);
+      if (bad) valid = false;
+    });
+    if (!valid) {
+      toast('Fyll i förnamn, efternamn och en giltig e-postadress för att boka.', false);
+      $('ib-booking').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+    if (mode === 'ensam' && !over18) {
+      toast('För att arbeta ensam måste du ha fyllt 18 år – kryssa i rutan ovan.', false);
+      $('ib-over18').focus();
+      $('ib-booking').scrollIntoView({ behavior: 'smooth' });
+      return;
+    }
+
+    const p = passes.find(x => x.date === date);
+    const label = p ? p.dag.toLowerCase() + ' ' + p.dagMan + ', ' + p.tid : date;
+    const how = mode === 'ensam' ? 'Du tar hela passet själv och får 1 000 kr.' : 'Du delar passet med en annan person och får 500 kr.';
+    if (!confirm('Boka ' + label + '?\n\n' + how + '\n\nObs: passet går inte att avboka. Får du förhinder måste du hitta en ersättare själv.')) return;
+
+    setBusy(true);
+    toast('Bokar…', true);
+    try {
+      const qs = new URLSearchParams({ action: 'book', date, fornamn, efternamn, epost, mode, over18: over18 ? '1' : '0' });
+      const res = await fetch(GAS_URL + '?' + qs.toString());
+      const result = await res.json();
+      toast(result.message, !!result.success);
+    } catch (e) {
+      toast('Tekniskt fel – kontrollera om bokningen gick igenom innan du försöker igen.', false);
+    }
+    await loadPasses(true);
+    setBusy(false);
+  }
+
+  $('ib-passes').addEventListener('click', e => {
+    const btn = e.target.closest('.ib-btn');
+    if (btn) book(btn.dataset.date, btn.dataset.mode);
+  });
+
+  loadPasses();
+</script>
+
+</body>
+</html>

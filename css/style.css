@@ -376,6 +376,9 @@ h2 {
 .link-tile--formaner .link-tile-inner {
   background-image: linear-gradient(135deg, rgba(91,42,134,0.88) 0%, rgba(31,10,56,0.93) 100%), var(--tile-photo);
 }
+.link-tile--isbanan .link-tile-inner {
+  background-image: linear-gradient(135deg, rgba(14,116,144,0.90) 0%, rgba(8,47,73,0.93) 100%), var(--tile-photo);
+}
 .link-tile--reklam .link-tile-inner {
   background-image: linear-gradient(135deg, rgba(67,56,202,0.88) 0%, rgba(21,16,70,0.93) 100%), var(--tile-photo);
 }
