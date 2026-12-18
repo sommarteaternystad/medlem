@@ -86,9 +86,16 @@
     @keyframes ibSpin { to { transform: rotate(360deg); } }
     .ib-retry { margin-top: 14px; }
 
-    #ib-toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); max-width: 92%; padding: 14px 22px; border-radius: var(--radius-sm); font-weight: 800; font-size: 14px; text-align: center; z-index: 9999; box-shadow: var(--shadow-dark); display: none; }
+    #ib-toast { position: fixed; top: 18px; left: 50%; transform: translateX(-50%); max-width: 92%; padding: 14px 22px; border-radius: var(--radius-sm); font-weight: 800; font-size: 14px; text-align: center; z-index: 10001; box-shadow: var(--shadow-dark); display: none; }
     #ib-toast.ok { background: #dcfce7; color: #15803d; border: 1.5px solid #bbf7d0; }
     #ib-toast.err { background: #ffe4e6; color: #be123c; border: 1.5px solid #fecdd3; }
+
+    #ib-busy { position: fixed; inset: 0; z-index: 10000; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(14,4,33,0.62); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+    #ib-busy.is-on { display: flex; }
+    .ib-busy-card { background: #fff; border-radius: var(--radius-md); padding: 34px 38px; text-align: center; max-width: 340px; box-shadow: var(--shadow-dark); outline: none; }
+    .ib-busy-spinner { width: 58px; height: 58px; margin: 0 auto 18px; border-radius: 50%; border: 5px solid rgba(8,145,178,0.18); border-top-color: #0891b2; animation: ibSpin 0.8s linear infinite; }
+    .ib-busy-title { margin: 0 0 6px; font-size: 18px; font-weight: 900; letter-spacing: -0.02em; }
+    .ib-busy-sub { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
 
     @media (max-width: 719px) {
       .ib-info-grid, .ib-grid, .ib-form { grid-template-columns: 1fr; }
@@ -204,6 +211,14 @@
     </div>
   </section>
 
+  <div id="ib-busy" role="alertdialog" aria-modal="true" aria-labelledby="ib-busy-title">
+    <div class="ib-busy-card" tabindex="-1" id="ib-busy-card">
+      <div class="ib-busy-spinner"></div>
+      <p class="ib-busy-title" id="ib-busy-title">Bokar ditt pass…</p>
+      <p class="ib-busy-sub">Det kan ta några sekunder. Stäng inte sidan.</p>
+    </div>
+  </div>
+
   <div id="ib-toast" role="status" aria-live="polite"></div>
 
   <footer class="site-footer">
@@ -228,8 +243,22 @@
   const GAS_URL = 'https://script.google.com/macros/s/AKfycbyMq33DAYfNBP4Ab26n2JVBdyA2WKpPAGMPzteU1MpLjr-to2p-5sshvuNBQSipa1osAA/exec';
 
   const $ = id => document.getElementById(id);
+  const BOOK_TIMEOUT_MS = 45000;
+  const LOAD_TIMEOUT_MS = 20000;
   let passes = [];
   let busy = false;
+  let lastLoad = 0;
+
+  async function fetchJson(url, ms) {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), ms);
+    try {
+      const res = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -252,10 +281,10 @@
     }
     if (silent !== true) box.innerHTML = '<div class="ib-state"><span class="ib-spinner"></span> Laddar pass…</div>';
     try {
-      const res = await fetch(GAS_URL + '?action=getPasses', { cache: 'no-store' });
-      const data = await res.json();
+      const data = await fetchJson(GAS_URL + '?action=getPasses', LOAD_TIMEOUT_MS);
       if (!data.ok) throw new Error('bad response');
       passes = data.passes;
+      lastLoad = Date.now();
       renderPasses();
     } catch (e) {
       if (silent === true) return;
@@ -325,6 +354,9 @@
   function setBusy(v) {
     busy = v;
     document.querySelectorAll('.ib-btn').forEach(b => { b.disabled = v; });
+    $('ib-busy').classList.toggle('is-on', v);
+    document.body.style.overflow = v ? 'hidden' : '';
+    if (v) $('ib-busy-card').focus();
   }
 
   async function book(date, mode) {
@@ -358,22 +390,26 @@
     if (!confirm('Boka ' + label + '?\n\n' + how + '\n\nObs: passet går inte att avboka. Får du förhinder måste du hitta en ersättare själv.')) return;
 
     setBusy(true);
-    toast('Bokar…', true);
     try {
       const qs = new URLSearchParams({ action: 'book', date, fornamn, efternamn, epost, mode, over18: over18 ? '1' : '0' });
-      const res = await fetch(GAS_URL + '?' + qs.toString());
-      const result = await res.json();
-      toast(result.message, !!result.success);
+      const result = await fetchJson(GAS_URL + '?' + qs.toString(), BOOK_TIMEOUT_MS);
+      toast(result.message || 'Något gick fel – försök igen.', !!result.success);
     } catch (e) {
-      toast('Tekniskt fel – kontrollera om bokningen gick igenom innan du försöker igen.', false);
+      toast(e.name === 'AbortError'
+        ? 'Det tog för lång tid. Kontrollera om din bokning gick igenom (ditt namn syns på passet) innan du försöker igen.'
+        : 'Tekniskt fel – kontrollera om din bokning gick igenom innan du försöker igen.', false);
+    } finally {
+      try { await loadPasses(true); } finally { setBusy(false); }
     }
-    await loadPasses(true);
-    setBusy(false);
   }
 
   $('ib-passes').addEventListener('click', e => {
     const btn = e.target.closest('.ib-btn');
     if (btn) book(btn.dataset.date, btn.dataset.mode);
+  });
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && !busy && lastLoad && Date.now() - lastLoad > 60000) loadPasses(true);
   });
 
   loadPasses();
